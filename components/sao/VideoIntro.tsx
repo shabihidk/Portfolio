@@ -29,8 +29,13 @@ export function VideoIntro({ onComplete }: { onComplete: () => void }) {
   const finish = () => {
     if (finished.current) return;
     finished.current = true;
+    const v = ref.current;
+    if (v) {
+      v.pause();
+      v.currentTime = 0;
+    }
     setFading(true);
-    // fade to the world's colour, then mount it — seamless hand-off
+    // fade to the world's colour, then mount BGM + world — seamless hand-off
     window.setTimeout(onComplete, 650);
   };
 

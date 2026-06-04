@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { LayoutGrid } from "lucide-react";
 import { site } from "@/lib/site";
 import { AincradBackground } from "./AincradBackground";
+import { WorldBgm } from "./WorldBgm";
 import { PlayerHud } from "./PlayerHud";
 import { SaoMenu } from "./SaoMenu";
 import { SaoPanel, type WinState } from "./SaoPanel";
@@ -162,6 +163,7 @@ export function World({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-sao-deep">
+      <WorldBgm />
       <AincradBackground />
 
       <PlayerHud completedQuests={completedQuests} />

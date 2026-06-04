@@ -14,4 +14,6 @@ export const site = {
   email: "mvpshabih@gmail.com",
   profilePhoto: "/shabih.jpeg",
   linkStartVideo: "/link-start.mp4",
+  /** SAO town theme — loops in Aincrad after the intro video. */
+  worldBgm: "/The%20First%20Town.mp3",
 } as const;
