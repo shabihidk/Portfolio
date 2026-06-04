@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-sao-deep font-sans text-cyan-50;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  ::selection {
+    @apply bg-sao-orange/40 text-white;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(150, 150, 160, 0.5);
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  .hud {
+    font-family: var(--font-hud), sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .glow-text {
+    text-shadow: 0 0 8px rgba(63, 224, 255, 0.65), 0 0 20px rgba(40, 160, 230, 0.4);
+  }
+
+  /* ---------- SAO system menu (light + orange) ---------- */
+  /* big floating surface — menu columns + project panels */
+  .sao-surface {
+    background: rgba(247, 247, 249, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 18px 50px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(0, 0, 0, 0.04);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #34343c;
+  }
+
+  /* inner card on a light surface */
+  .sao-card {
+    @apply rounded-lg border border-black/5 bg-black/5 p-3 text-sao-ink;
+  }
+
+  /* light pill button */
+  .sao-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-sao-ink transition-all;
+  }
+  .sao-btn:hover {
+    @apply border-sao-orange text-sao-orange;
+    box-shadow: 0 2px 10px rgba(245, 166, 35, 0.3);
+  }
+  .sao-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* tech chip */
+  .sao-chip {
+    @apply rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium text-sao-ink2;
+  }
+
+  /* round rail button (main categories) */
+  .rail-btn {
+    @apply grid h-14 w-14 place-items-center rounded-full border border-black/10 bg-white/90 text-sao-ink2 transition-all;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  .rail-btn:hover {
+    @apply text-sao-ink;
+    transform: scale(1.05);
+  }
+  .rail-btn-active {
+    @apply border-transparent bg-sao-orange text-white;
+    box-shadow: 0 0 0 5px rgba(245, 166, 35, 0.25), 0 6px 18px rgba(245, 166, 35, 0.4);
+  }
+
+  /* cascading column header (Items / Skills / Equipment style) */
+  .cascade-head {
+    @apply flex items-center gap-2 rounded-md px-3 py-2 text-[13px] font-semibold transition-all;
+  }
+
+  /* menu row (skills list) */
+  .menu-row {
+    @apply flex w-full items-center gap-2.5 border-b border-black/5 bg-white/95 px-3 py-2.5 text-left text-[13px] font-medium text-sao-ink transition-all;
+  }
+  .menu-row:last-child {
+    @apply border-b-0;
+  }
+  .menu-row:hover {
+    @apply bg-[#fdf3df] text-sao-ink;
+  }
+  .menu-row-active {
+    @apply bg-sao-orange text-white;
+  }
+}
+
+@layer utilities {
+  .scene-stars {
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 255, 255, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 70% 20%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 40% 60%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1.5px 1.5px at 85% 50%, rgba(255, 255, 255, 0.6), transparent),
+      radial-gradient(1px 1px at 55% 15%, rgba(255, 255, 255, 0.5), transparent),
+      radial-gradient(1px 1px at 10% 70%, rgba(255, 255, 255, 0.45), transparent);
+    background-repeat: repeat;
+    background-size: 600px 600px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ---------- keyframes used via inline styles ---------- */
+/* 3D warp: streaks rush from the distant vanishing point toward the camera */
+@keyframes warpZ {
+  0% {
+    transform: translateZ(-900px) scaleX(0.35);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateZ(300px) scaleX(1.7);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-110vh) translateX(var(--drift, 0));
+    opacity: 0;
+  }
+}
+@keyframes drift-x {
+  from {
+    transform: translateX(-8%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+@keyframes waterfall {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
