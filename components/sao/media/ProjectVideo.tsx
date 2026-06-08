@@ -13,7 +13,7 @@ export function ProjectVideo({ src, className = "", poster }: Props) {
         src={src}
         controls
         playsInline
-        preload="metadata"
+        preload="none"
         poster={poster}
         className="h-full w-full object-contain"
       />

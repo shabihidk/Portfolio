@@ -1,56 +1,85 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AincradCastle } from "./AincradCastle";
 import { FloatingIsland } from "./scenery/FloatingIsland";
 import { Clouds } from "./scenery/Clouds";
 import { Mountains } from "./scenery/Mountains";
 
-export function AincradBackground() {
-  const [off, setOff] = useState({ x: 0, y: 0 });
-  const raf = useRef<number | null>(null);
+type Props = {
+  /** Pause parallax + decorative motion while menus/panels need the GPU. */
+  reduced?: boolean;
+};
+
+export function AincradBackground({ reduced = false }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const off = useRef({ x: 0, y: 0 });
   const target = useRef({ x: 0, y: 0 });
+  const raf = useRef<number | null>(null);
 
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root || reduced) {
+      if (raf.current) {
+        cancelAnimationFrame(raf.current);
+        raf.current = null;
+      }
+      root?.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+        el.style.transform = "translate3d(0, 0, 0)";
+      });
+      return;
+    }
+
+    const layers = root.querySelectorAll<HTMLElement>("[data-parallax]");
+
     const onMove = (e: PointerEvent) => {
       target.current = {
         x: (e.clientX / window.innerWidth - 0.5) * 2,
         y: (e.clientY / window.innerHeight - 0.5) * 2,
       };
     };
+
     const tick = () => {
-      setOff((cur) => ({
-        x: cur.x + (target.current.x - cur.x) * 0.06,
-        y: cur.y + (target.current.y - cur.y) * 0.06,
-      }));
+      off.current = {
+        x: off.current.x + (target.current.x - off.current.x) * 0.06,
+        y: off.current.y + (target.current.y - off.current.y) * 0.06,
+      };
+
+      layers.forEach((el) => {
+        const depth = Number(el.dataset.parallax) || 0;
+        el.style.transform = `translate3d(${off.current.x * depth}px, ${off.current.y * depth}px, 0)`;
+      });
+
       raf.current = requestAnimationFrame(tick);
     };
-    window.addEventListener("pointermove", onMove);
+
+    window.addEventListener("pointermove", onMove, { passive: true });
     raf.current = requestAnimationFrame(tick);
+
     return () => {
       window.removeEventListener("pointermove", onMove);
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, []);
-
-  const layer = (depth: number) => ({
-    transform: `translate3d(${off.x * depth}px, ${off.y * depth}px, 0)`,
-  });
+  }, [reduced]);
 
   const motes = useMemo(
     () =>
-      Array.from({ length: 26 }).map(() => ({
+      Array.from({ length: 10 }).map(() => ({
         left: Math.random() * 100,
-        size: 1 + Math.random() * 3,
-        duration: 9 + Math.random() * 10,
-        delay: Math.random() * 10,
-        drift: `${(Math.random() - 0.5) * 120}px`,
+        size: 1 + Math.random() * 2.5,
+        duration: 10 + Math.random() * 8,
+        delay: Math.random() * 8,
+        drift: `${(Math.random() - 0.5) * 80}px`,
       })),
     []
   );
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      ref={rootRef}
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${reduced ? "scene-reduced" : ""}`}
+      aria-hidden
+    >
       {/* sky */}
       <div
         className="absolute inset-0"
@@ -68,22 +97,31 @@ export function AincradBackground() {
         }}
       />
       {/* stars */}
-      <div className="scene-stars absolute inset-0 opacity-50" style={layer(5)} />
+      <div
+        className="scene-stars absolute inset-0 opacity-50"
+        data-parallax="5"
+        style={{ willChange: "transform" }}
+      />
 
       {/* distant mountains at horizon */}
-      <div className="absolute inset-x-0 bottom-[34%] h-[26vh]" style={layer(7)}>
+      <div
+        className="absolute inset-x-0 bottom-[34%] h-[26vh]"
+        data-parallax="7"
+        style={{ willChange: "transform" }}
+      >
         <Mountains className="h-full w-full opacity-80" />
       </div>
 
       {/* far cloud band */}
-      <div className="absolute inset-0" style={layer(9)}>
-        <Clouds />
+      <div className="absolute inset-0 scene-animated" data-parallax="9" style={{ willChange: "transform" }}>
+        <Clouds reduced={reduced} />
       </div>
 
       {/* Aincrad castle (mid) floating among clouds */}
       <div
-        className="absolute inset-0 grid place-items-start justify-center"
-        style={layer(15)}
+        className="absolute inset-0 grid place-items-start justify-center scene-animated"
+        data-parallax="15"
+        style={{ willChange: "transform" }}
       >
         <div className="mt-[5vh] h-[60vh] animate-float-y">
           <AincradCastle className="h-full w-auto drop-shadow-[0_0_34px_rgba(63,224,255,0.3)]" />
@@ -91,7 +129,7 @@ export function AincradBackground() {
       </div>
 
       {/* mid floating islands */}
-      <div className="absolute inset-0" style={layer(20)}>
+      <div className="absolute inset-0 scene-animated" data-parallax="20" style={{ willChange: "transform" }}>
         <div className="absolute left-[10%] top-[24%] animate-float-y" style={{ animationDelay: "-2s" }}>
           <FloatingIsland width={150} variant="crystal" />
         </div>
@@ -103,8 +141,8 @@ export function AincradBackground() {
         </div>
       </div>
 
-      {/* near foreground islands (more parallax, more detail) */}
-      <div className="absolute inset-0" style={layer(34)}>
+      {/* near foreground islands */}
+      <div className="absolute inset-0 scene-animated" data-parallax="34" style={{ willChange: "transform" }}>
         <div className="absolute left-[2%] top-[54%] animate-float-y" style={{ animationDelay: "-3s" }}>
           <FloatingIsland width={260} variant="tree" waterfall />
         </div>
@@ -116,7 +154,8 @@ export function AincradBackground() {
       {/* floor grid plane */}
       <div
         className="absolute inset-x-0 bottom-0 h-[40vh]"
-        style={{ perspective: "440px", ...layer(6) }}
+        data-parallax="6"
+        style={{ perspective: "440px", willChange: "transform" }}
       >
         <div
           className="absolute inset-x-[-50%] bottom-0 h-[120vh] origin-bottom"
@@ -131,25 +170,27 @@ export function AincradBackground() {
         />
       </div>
 
-      {/* rising light motes */}
-      <div className="absolute inset-0">
-        {motes.map((m, i) => (
-          <span
-            key={i}
-            className="absolute bottom-0 rounded-full bg-cyan-100"
-            style={
-              {
-                left: `${m.left}%`,
-                width: m.size,
-                height: m.size,
-                boxShadow: "0 0 6px rgba(63,224,255,0.8)",
-                "--drift": m.drift,
-                animation: `rise ${m.duration}s linear ${m.delay}s infinite`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </div>
+      {/* rising light motes — hidden when UI is open */}
+      {!reduced ? (
+        <div className="absolute inset-0 scene-animated">
+          {motes.map((m, i) => (
+            <span
+              key={i}
+              className="absolute bottom-0 rounded-full bg-cyan-100"
+              style={
+                {
+                  left: `${m.left}%`,
+                  width: m.size,
+                  height: m.size,
+                  boxShadow: "0 0 6px rgba(63,224,255,0.8)",
+                  "--drift": m.drift,
+                  animation: `rise ${m.duration}s linear ${m.delay}s infinite`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      ) : null}
 
       {/* vignette */}
       <div

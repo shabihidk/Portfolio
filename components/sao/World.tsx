@@ -164,7 +164,9 @@ export function World({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-sao-deep">
       <WorldBgm />
-      <AincradBackground />
+      <AincradBackground
+        reduced={menuOpen || order.length > 0 || archiveOrder.length > 0}
+      />
 
       <PlayerHud completedQuests={completedQuests} />
 

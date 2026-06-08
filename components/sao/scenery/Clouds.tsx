@@ -23,18 +23,24 @@ function Cloud({ w, o }: { w: number; o: number }) {
 }
 
 /** Soft drifting cloud bands. */
-export function Clouds({ className = "" }: { className?: string }) {
+export function Clouds({
+  className = "",
+  reduced = false,
+}: {
+  className?: string;
+  reduced?: boolean;
+}) {
   return (
     <div className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
       {PUFFS.map((p, i) => (
         <div
           key={i}
-          className="absolute blur-[2px]"
+          className={`absolute ${reduced ? "" : "scene-animated"}`}
           style={{
             left: p.left,
             top: p.top,
-            animation: `drift-x ${p.dur}s ease-in-out ${i * -7}s infinite alternate`,
-            ...(p.rev ? { animationDirection: "alternate-reverse" } : {}),
+            animation: reduced ? undefined : `drift-x ${p.dur}s ease-in-out ${i * -7}s infinite alternate`,
+            ...(p.rev && !reduced ? { animationDirection: "alternate-reverse" } : {}),
           }}
         >
           <Cloud w={p.w} o={p.o} />

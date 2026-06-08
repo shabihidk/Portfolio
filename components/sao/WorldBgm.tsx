@@ -64,7 +64,7 @@ export function WorldBgm() {
 
   return (
     <>
-      <audio ref={ref} src={site.worldBgm} preload="auto" loop />
+      <audio ref={ref} src={site.worldBgm} preload="none" loop />
 
       {needsUnlock && !muted ? (
         <button
